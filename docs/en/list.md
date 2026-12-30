@@ -101,6 +101,7 @@ title: BEE list
 - [9009.Negative Caching](/caching/negative-caching)
 - [9010.TTL Selection, Jitter, and Probabilistic Early Expiration](/caching/ttl-selection-and-jitter)
 - [9011.Cache Key Design](/caching/cache-key-design)
+- [9013.Purge Strategies and Surrogate Keys](/caching/purge-strategies-and-surrogate-keys)
 - [10001.Message Queues vs Event Streams](/Messaging/message-queues-vs-event-streams)
 - [10002.Publish-Subscribe Pattern](/Messaging/publish-subscribe-pattern)
 - [10003.Delivery Guarantees](/Messaging/delivery-guarantees)

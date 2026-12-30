@@ -101,6 +101,7 @@ title: BEE 全列表
 - [9009.負向快取](/zh-tw/caching/negative-caching)
 - [9010.TTL 選擇、抖動與機率式提前過期](/zh-tw/caching/ttl-selection-and-jitter)
 - [9011.快取鍵設計](/zh-tw/caching/cache-key-design)
+- [9013.清除策略與代理鍵](/zh-tw/caching/purge-strategies-and-surrogate-keys)
 - [10001.Message Queues vs Event Streams](/zh-tw/Messaging/message-queues-vs-event-streams)
 - [10002.Publish-Subscribe Pattern](/zh-tw/Messaging/publish-subscribe-pattern)
 - [10003.Delivery Guarantees](/zh-tw/Messaging/delivery-guarantees)
