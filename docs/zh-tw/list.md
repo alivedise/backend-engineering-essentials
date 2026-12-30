@@ -96,6 +96,7 @@ title: BEE 全列表
 - [9004.Distributed Caching](/zh-tw/Caching/distributed-caching)
 - [9005.Cache Stampede and Thundering Herd](/zh-tw/Caching/cache-stampede-and-thundering-herd)
 - [9006.HTTP Caching and Conditional Requests](/zh-tw/Caching/http-caching-and-conditional-requests)
+- [9007.寫入直達、寫入延遲與寫入繞過快取](/zh-tw/caching/write-through-write-behind-write-around)
 - [10001.Message Queues vs Event Streams](/zh-tw/Messaging/message-queues-vs-event-streams)
 - [10002.Publish-Subscribe Pattern](/zh-tw/Messaging/publish-subscribe-pattern)
 - [10003.Delivery Guarantees](/zh-tw/Messaging/delivery-guarantees)
