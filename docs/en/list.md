@@ -98,6 +98,7 @@ title: BEE list
 - [9006.HTTP Caching and Conditional Requests](/Caching/http-caching-and-conditional-requests)
 - [9007.Write-Through, Write-Behind, and Write-Around Caching](/caching/write-through-write-behind-write-around)
 - [9008.Cache-Aside and Read-Through Patterns](/caching/cache-aside-and-read-through-patterns)
+- [9009.Negative Caching](/caching/negative-caching)
 - [10001.Message Queues vs Event Streams](/Messaging/message-queues-vs-event-streams)
 - [10002.Publish-Subscribe Pattern](/Messaging/publish-subscribe-pattern)
 - [10003.Delivery Guarantees](/Messaging/delivery-guarantees)
