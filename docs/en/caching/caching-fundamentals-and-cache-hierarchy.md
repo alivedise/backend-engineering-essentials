@@ -210,7 +210,7 @@ Caching is a trade-off. There are cases where the cost outweighs the benefit:
 1. **Caching without measuring hit ratio.** You cannot know if your cache is helping without instrumenting it. Add cache hit/miss counters before deploying any caching layer.
 2. **No TTL (stale data forever).** Without a TTL, cached entries live until eviction. If the source data changes, the cache will serve stale results indefinitely. Always set a TTL appropriate to the data's change frequency.
 3. **Caching everything.** Memory is finite. Caching rarely-accessed data wastes capacity that could hold hot data, reducing overall hit ratio. Profile your access patterns before deciding what to cache.
-4. **Ignoring cache consistency with the source of truth.** If you update the database without invalidating or updating the cache, reads will return stale data. Design your write path to manage cache state explicitly (see write patterns above and [BEE-20](20.md)1).
+4. **Ignoring cache consistency with the source of truth.** If you update the database without invalidating or updating the cache, reads will return stale data. Design your write path to manage cache state explicitly (see write patterns above and [BEE-9002](cache-invalidation-strategies.md)).
 5. **Treating the cache as the only data store.** Caches are ephemeral by default. Redis can be restarted, Memcached has no persistence, CDN caches are purged on deploy. Every cached value must be reconstructible from a durable source.
 
 ## Related BEPs
@@ -219,6 +219,10 @@ Caching is a trade-off. There are cases where the cost outweighs the benefit:
 - [BEE-9003](cache-eviction-policies.md) -- Cache Eviction Policies: LRU, LFU, TTL, and how eviction affects hit ratio.
 - [BEE-9004](distributed-caching.md) -- Distributed Caching: consistent hashing, sharding, and replication in multi-node caches.
 - [BEE-9006](http-caching-and-conditional-requests.md) -- HTTP Caching: Cache-Control headers, ETags, conditional requests, and CDN semantics.
+- [BEE-9007](write-through-write-behind-write-around.md) -- Write-Through, Write-Behind, and Write-Around Caching: full treatment of the three write paths introduced in the patterns overview above.
+- [BEE-9008](cache-aside-and-read-through-patterns.md) -- Cache-Aside and Read-Through Patterns: the read-path counterpart to BEE-9007, treating cache-aside and read-through in depth.
+- [BEE-9009](negative-caching.md) -- Negative Caching: caching the absence of a resource (NXDOMAIN, 404, authz-deny) with a bounded TTL; specializes the TTL concept introduced here.
+- [BEE-9010](ttl-selection-and-jitter.md) -- TTL Selection, Jitter, and Probabilistic Early Expiration: operational treatment of TTL sizing, jittered expiry, and XFetch; specializes the TTL concept here for operational tuning.
 
 ## References
 

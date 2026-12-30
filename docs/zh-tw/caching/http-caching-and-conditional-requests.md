@@ -365,6 +365,10 @@ ETag: "product-42-v9"
 - [BEE-3003: HTTP 基礎](../networking-fundamentals/http-versions.md) -- 請求/回應模型、狀態碼與標頭
 - [BEE-9001: 快取基礎與快取層級](../caching/caching-fundamentals-and-cache-hierarchy.md) -- TTL、逐出與一致性概念，是本文的基礎
 - [BEE-13005: CDN 架構](../performance-scalability/content-delivery-and-edge-computing.md) -- CDN 節點如何消費並傳播 `Cache-Control` 指令
+- [BEE-9011: 快取鍵設計](cache-key-design.md) -- Vary 參與快取鍵組成；本文涵蓋更廣義的鍵組成觀點
+- [BEE-9009: 負向快取](negative-caching.md) -- 快取 404/410 回應以及 heuristically cacheable 的 non-2xx 狀態碼在 TTL 大小上的取捨，把 HTTP 快取的處理延伸到 2xx 之外
+- [BEE-9010: TTL 選擇、抖動與機率式提前過期](ttl-selection-and-jitter.md) -- `max-age`、`s-maxage` 與 `Age` 標頭背後的陳舊預算框架，以及撐起 HTTP 快取的應用層上 jitter 與 XFetch 的處理
+- [BEE-9013: 清除策略與代理鍵](purge-strategies-and-surrogate-keys.md) -- `stale-while-revalidate` 與 `stale-if-error`（RFC 5861）搭配清除操作形成軟清除；本文涵蓋的協定層新鮮度語意在該文章裡有營運者動作端的對應
 
 ## 參考資料
 

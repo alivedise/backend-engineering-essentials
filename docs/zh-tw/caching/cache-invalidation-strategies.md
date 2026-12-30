@@ -255,7 +255,7 @@ PURGE /products/42
 ban req.url ~ "^/products/"
 ```
 
-Ban 適合批量失效，但有成本：ban list 在項目到期前會持續增長，每次快取命中都必須對照所有有效的 ban 進行檢查，這被稱為 **ban lurker** 開銷。大多數 CDN 以代理金鑰（Cloudflare Cache-Tag、Fastly Surrogate-Key header）作為更簡潔的替代方案。
+Ban 適合批量失效，但有成本：ban list 在項目到期前會持續增長，每次快取命中都必須對照所有有效的 ban 進行檢查。Varnish 的 **ban lurker** 是背景執行緒，會提前比對物件並協助淘汰舊的 ban；但它沒有請求物件，無法評估上例這種引用 `req.*` 的 ban。若要讓它發揮作用，可把 URL 複製到回應標頭，改對 `obj.http.*` 下 ban（參見 [Varnish 文件](https://www.varnish.org/docs/users-guide/purging/)）。大多數 CDN 以代理金鑰（Cloudflare Cache-Tag、Fastly Surrogate-Key header）作為更簡潔的替代方案。
 
 ## 分散式快取中的失效
 
@@ -302,7 +302,7 @@ Meta 的 `mcsqueal` daemon（詳見其 [2013 NSDI 論文](https://www.usenix.org
 - **請求合併（mutex/lock）**：發生未命中時，在查詢資料庫前取得鎖。其他執行緒等待持鎖者填充快取，之後直接從快取讀取。
 - **機率提前到期（XFetch）**：快取讀取者根據機率函數，在到期前偶爾提前刷新項目。項目始終「存活」，永遠不會形成突發性未命中。
 
-完整的快取雪崩模式請參見 [BEE-9002](cache-invalidation-strategies.md)。
+完整的快取雪崩模式請參見 [BEE-9005](cache-stampede-and-thundering-herd.md)。
 
 ## 常見錯誤
 
@@ -319,9 +319,15 @@ Meta 的 `mcsqueal` daemon（詳見其 [2013 NSDI 論文](https://www.usenix.org
 ## 相關 BEE
 
 - [BEE-9001](caching-fundamentals-and-cache-hierarchy.md) -- 快取基礎：快取模式（cache-aside、write-through、write-behind）與快取時機。
-- [BEE-9002](cache-invalidation-strategies.md) -- 快取驅逐策略：LRU、LFU 與容量限制如何與失效互動。
-- [BEE-9002](cache-invalidation-strategies.md) -- 快取雪崩與 Thundering Herd：處理失效後引發的大量未命中。
+- [BEE-9003](cache-eviction-policies.md) -- 快取驅逐策略：LRU、LFU 與容量限制如何與失效互動。
+- [BEE-9005](cache-stampede-and-thundering-herd.md) -- 快取雪崩與 Thundering Herd：處理失效後引發的大量未命中。
 - [BEE-10001](../messaging/message-queues-vs-event-streams.md) -- 訊息傳遞模式：驅動事件驅動失效的發布/訂閱基礎設施。
+- [BEE-9011](cache-key-design.md) -- 快取鍵設計：鍵是失效操作所使用的定址方案。
+- [BEE-9007](write-through-write-behind-write-around.md) -- 寫入直達、寫入延遲與寫入繞過快取：write-through 是失效策略之一；BEE-9007 連同另外兩條寫入路徑一併深入處理機制與失敗模式。
+- [BEE-9008](cache-aside-and-read-through-patterns.md) -- 旁路快取與直通讀取模式：從讀模式角度延伸本文的 stale-read 競態，涵蓋 lease、有防護的 memcached 寫入與版本防護等緩解手段。
+- [BEE-9009](negative-caching.md) -- 負向快取：建立時失效可縮短新資源的等待時間，不必等到負向 TTL 到期才出現。
+- [BEE-9010](ttl-selection-and-jitter.md) -- TTL 選擇、抖動與機率式提前過期：為補強事件驅動失效的 TTL fallback 設定大小，並以 jittered 過期與 XFetch 抑制 TTL 觸發的 miss 尖峰。
+- [BEE-9013](purge-strategies-and-surrogate-keys.md) -- 清除策略與代理鍵：把本文引入的 purge vs. ban 分野具體化為代理鍵索引、RFC 5861 軟清除，以及邊緣層的傳播延遲窗口。
 
 ## 參考資料
 

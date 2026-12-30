@@ -254,7 +254,7 @@ PURGE /products/42
 ban req.url ~ "^/products/"
 ```
 
-Bans are powerful for bulk invalidation but have a cost: the ban list grows until entries expire, and every cache hit must be checked against active bans. This is called **ban lurker** overhead. Most CDNs implement surrogate keys (Cloudflare Cache-Tag, Fastly Surrogate-Key header) as a cleaner alternative to ban patterns.
+Bans are powerful for bulk invalidation but have a cost: the ban list grows until entries expire, and every cache hit must be checked against active bans. Varnish's **ban lurker**, a background thread, tests objects ahead of requests and helps retire old bans, but it has no request object and cannot evaluate bans on `req.*` such as the one above. To let it help, copy the URL to a response header and ban on `obj.http.*` instead (see the [Varnish guide](https://www.varnish.org/docs/users-guide/purging/)). Most CDNs implement surrogate keys (Cloudflare Cache-Tag, Fastly Surrogate-Key header) as a cleaner alternative to ban patterns.
 
 ## Invalidation in Distributed Caches
 
@@ -301,7 +301,7 @@ Prevention strategies during planned invalidation:
 - **Request coalescing (mutex/lock)**: When a miss occurs, acquire a lock before querying the database. Other threads wait for the lock holder to populate the cache, then read from it.
 - **Probabilistic early expiration (XFetch)**: Instead of waiting for expiry, cache readers occasionally refresh an entry early based on a probabilistic function. The entry stays "live" and is never a surprise miss.
 
-See [BEE-9002](cache-invalidation-strategies.md) for a full treatment of cache stampede patterns.
+See [BEE-9005](cache-stampede-and-thundering-herd.md) for a full treatment of cache stampede patterns.
 
 ## Common Mistakes
 
@@ -318,9 +318,15 @@ See [BEE-9002](cache-invalidation-strategies.md) for a full treatment of cache s
 ## Related BEPs
 
 - [BEE-9001](caching-fundamentals-and-cache-hierarchy.md) -- Caching Fundamentals: cache patterns (cache-aside, write-through, write-behind) and when to cache.
-- [BEE-9002](cache-invalidation-strategies.md) -- Cache Eviction Policies: how LRU, LFU, and capacity limits interact with invalidation.
-- [BEE-9002](cache-invalidation-strategies.md) -- Cache Stampede and Thundering Herd: handling the burst of misses that follows invalidation.
+- [BEE-9003](cache-eviction-policies.md) -- Cache Eviction Policies: how LRU, LFU, and capacity limits interact with invalidation.
+- [BEE-9005](cache-stampede-and-thundering-herd.md) -- Cache Stampede and Thundering Herd: handling the burst of misses that follows invalidation.
 - [BEE-10001](../messaging/message-queues-vs-event-streams.md) -- Messaging Patterns: the publish/subscribe infrastructure that powers event-driven invalidation.
+- [BEE-9011](cache-key-design.md) -- Cache Key Design: keys are the addressing scheme invalidation operates on.
+- [BEE-9007](write-through-write-behind-write-around.md) -- Write-Through, Write-Behind, and Write-Around Caching: write-through is one invalidation strategy; BEE-9007 covers its mechanics and failure modes in depth alongside the two write-path companions.
+- [BEE-9008](cache-aside-and-read-through-patterns.md) -- Cache-Aside and Read-Through Patterns: extends the stale-read race covered here from the read-pattern angle, with leases, guarded memcached writes, and version guards as mitigations.
+- [BEE-9009](negative-caching.md) -- Negative Caching: invalidation-on-create shortens the wait for new resources that would otherwise stay hidden until the negative TTL expires.
+- [BEE-9010](ttl-selection-and-jitter.md) -- TTL Selection, Jitter, and Probabilistic Early Expiration: sizes the TTL fallback that complements event-driven invalidation, and covers jittered expiry plus XFetch as the mechanisms that reduce TTL-driven miss spikes.
+- [BEE-9013](purge-strategies-and-surrogate-keys.md) -- Purge Strategies and Surrogate Keys: specializes the purge vs. ban distinction introduced here with surrogate-key indexing, soft purge via RFC 5861, and the propagation-delay window at the edge.
 
 ## References
 

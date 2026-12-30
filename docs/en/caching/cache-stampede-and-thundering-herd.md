@@ -360,6 +360,7 @@ For most production systems, apply **jittered TTL** universally and add **single
 - [BEE-9002: Cache Invalidation](../caching/cache-invalidation-strategies.md) -- invalidation events are the primary stampede trigger
 - [BEE-9004: Distributed Cache](../caching/distributed-caching.md) -- stampede propagation across cache nodes
 - [BEE-12007: Rate Limiting](../resilience/rate-limiting-and-throttling.md) -- last-resort DB protection when stampedes do occur
+- [BEE-9010: TTL Selection, Jitter, and Probabilistic Early Expiration](../caching/ttl-selection-and-jitter.md) -- deeper treatment of the jitter and XFetch mechanisms summarised above, with the XFetch formula, β tuning guidance, and adaptive-TTL sizing
 
 ## References
 

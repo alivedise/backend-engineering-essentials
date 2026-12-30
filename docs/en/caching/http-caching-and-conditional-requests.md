@@ -365,6 +365,10 @@ If `/index.html` or `/api/config` carries `max-age=86400`, a deploy that changes
 - [BEE-3003: HTTP Fundamentals](../networking-fundamentals/http-versions.md) -- request/response model, status codes, and headers
 - [BEE-9001: Caching Fundamentals and Cache Hierarchy](../caching/caching-fundamentals-and-cache-hierarchy.md) -- TTL, eviction, and consistency concepts that underpin this article
 - [BEE-13005: CDN Architecture](../performance-scalability/content-delivery-and-edge-computing.md) -- how CDN nodes consume and propagate `Cache-Control` directives
+- [BEE-9011: Cache Key Design](cache-key-design.md) -- Vary participates in the cache key; this article covers the broader key composition picture
+- [BEE-9009: Negative Caching](negative-caching.md) -- storing 404/410 responses and the TTL sizing trade-off for heuristically cacheable non-2xx codes, extending the HTTP-caching picture beyond 2xx
+- [BEE-9010: TTL Selection, Jitter, and Probabilistic Early Expiration](ttl-selection-and-jitter.md) -- the staleness-budget framing behind `max-age`, `s-maxage`, and the `Age` header, plus jitter and XFetch for the application layer that backs HTTP caches
+- [BEE-9013: Purge Strategies and Surrogate Keys](purge-strategies-and-surrogate-keys.md) -- `stale-while-revalidate` and `stale-if-error` (RFC 5861) compose with purge operations to give soft purge; this article is the operator-action counterpart to the protocol-layer freshness semantics covered here
 
 ## References
 

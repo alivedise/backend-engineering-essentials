@@ -219,6 +219,10 @@ function flushWorker():
 - [BEE-9003](cache-eviction-policies.md) — 快取驅逐策略：LRU、LFU、TTL，以及驅逐策略對命中率的影響。
 - [BEE-9004](distributed-caching.md) — 分散式快取：多節點快取中的一致性雜湊、分片與複製。
 - [BEE-9006](http-caching-and-conditional-requests.md) — HTTP 快取：Cache-Control 標頭、ETags、條件式請求與 CDN 語意。
+- [BEE-9007](write-through-write-behind-write-around.md) — 寫入直達、寫入延遲與寫入繞過快取：本文模式總覽中介紹的三條寫入路徑的完整處理。
+- [BEE-9008](cache-aside-and-read-through-patterns.md) — 旁路快取與直通讀取模式：BEE-9007 在讀路徑上的對應篇章，深入處理 cache-aside 與 read-through。
+- [BEE-9009](negative-caching.md) — 負向快取：以有限 TTL 把資源缺席（NXDOMAIN、404、授權拒絕）當成獨立條目快取；是本文 TTL 概念的特化。
+- [BEE-9010](ttl-selection-and-jitter.md) — TTL 選擇、抖動與機率式提前過期：TTL 大小、jittered 過期與 XFetch 的操作層處理；把本文 TTL 概念特化到操作調校。
 
 ## 參考資料
 

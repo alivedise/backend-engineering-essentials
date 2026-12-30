@@ -360,6 +360,7 @@ def get_product_safe(product_id: str) -> dict:
 - [BEE-9002: Cache Invalidation](../caching/cache-invalidation-strategies.md) -- 快取失效事件是踩踏的主要觸發源
 - [BEE-9004: Distributed Cache](../caching/distributed-caching.md) -- 踩踏在快取節點間的擴散
 - [BEE-12007: Rate Limiting](../resilience/rate-limiting-and-throttling.md) -- 踩踏發生時的最後一道 DB 保護
+- [BEE-9010: TTL Selection, Jitter, and Probabilistic Early Expiration](../caching/ttl-selection-and-jitter.md) -- 把上文概述的 jitter 與 XFetch 機制做更深入處理，含 XFetch 公式、β 調校指引，以及 adaptive TTL 的大小設定
 
 ## 參考資料
 
