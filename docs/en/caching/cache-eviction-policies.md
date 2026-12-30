@@ -162,7 +162,7 @@ This directly addresses scan pollution. A sequential table scan accesses each ke
 
 ### W-TinyLFU (Caffeine)
 
-W-TinyLFU is the eviction policy used by [Caffeine](https://github.com/ben-manes/caffeine), a high-performance Java caching library. Ristretto (Go) takes a related but distinct approach: it uses the TinyLFU admission filter to decide what enters the cache, then evicts with sampled LFU rather than the full windowed scheme described below. Both consistently outperform plain LRU and LFU on diverse workloads.
+W-TinyLFU is the eviction policy used by [Caffeine](https://github.com/ben-manes/caffeine), a high-performance Java caching library. Ristretto (Go) takes a related but distinct approach: it uses the TinyLFU admission filter to decide what enters the cache, then evicts with sampled LFU rather than the full windowed scheme described below. Caffeine's benchmarks show W-TinyLFU substantially improving on LRU across a variety of workloads. [Ristretto's README](https://github.com/dgraph-io/ristretto) makes a narrower claim for its sampled LFU eviction: on par with exact LRU, with better results on Search and Database traces.
 
 **Architecture:**
 
@@ -173,15 +173,15 @@ The cache is split into two regions:
 
 **Admission filter (TinyLFU):** When an entry would be promoted from the window to the main cache, it must compete against the entry being evicted from the main cache. A compact frequency sketch (Count-Min Sketch) tracks approximate access counts. The incoming entry wins only if its frequency is higher. This prevents cache pollution by low-frequency entries.
 
-**Adaptive sizing:** The relative sizes of the window and main regions are adjusted dynamically using a hill-climbing algorithm. If the workload is recency-biased (like a scan), the window grows. If it is frequency-biased (like a stable popularity distribution), the main region grows.
+**Adaptive sizing:** The relative sizes of the window and main regions are adjusted dynamically using a hill-climbing algorithm. A recency-biased workload (such as bursts of repeated access to new items) favors a larger window. A frequency-biased workload (such as a stable popularity distribution) favors a larger main region.
 
 The result: W-TinyLFU gets high hit rates on both frequency-biased and recency-biased workloads, including mixed workloads where neither pure LRU nor pure LFU would excel. See [Caffeine's efficiency benchmarks](https://github.com/ben-manes/caffeine/wiki/Efficiency) for comparisons across multiple trace datasets.
 
 ### S3-FIFO
 
-Yang et al. showed that FIFO queues, arranged carefully, can beat LRU rather than just approximate it ("FIFO Queues are All You Need for Cache Eviction," SOSP 2023). S3-FIFO has since been adopted at Google and Redpanda.
+Yang et al. showed that FIFO queues, arranged carefully, can beat LRU rather than just approximate it ("FIFO Queues are All You Need for Cache Eviction," SOSP 2023).
 
-S3-FIFO splits the cache into three FIFO queues: a small queue (about 10% of capacity) that filters new entries, a main queue (about 90%) that holds entries that proved themselves, and a ghost queue that keeps only the keys, not the values, of recently evicted entries. A new entry enters the small queue. If it is accessed again before it would be evicted from there, it is promoted to the main queue; otherwise it is evicted and its key moves to the ghost queue. An entry that is accessed again while its key is still in the ghost queue skips the small queue entirely and goes straight to the main queue.
+S3-FIFO splits the cache into three FIFO queues: a small queue (about 10% of capacity) that filters new entries, a main queue (about 90%) that holds entries that proved themselves, and a ghost queue that keeps only the keys, not the values, of recently evicted entries. A new entry enters the small queue. Each hit raises a small per-entry counter that starts at zero and is capped at 3. When the entry reaches the end of the small queue, it is promoted to the main queue if it was hit more than once since insertion; otherwise it is evicted and its key moves to the ghost queue. An entry that is accessed again while its key is still in the ghost queue skips the small queue entirely and goes straight to the main queue. The main queue gives entries another chance as well: an entry with a nonzero counter is reinserted with the counter reduced by one, and an entry whose counter is zero is evicted.
 
 Across the paper's 6,594 traces from 14 datasets, at the larger of the two reported cache sizes (10% of each trace's objects), S3-FIFO was the most efficient algorithm on 10 of the 14 datasets, ahead of all compared algorithms including LRU and ARC; at the smaller cache size (0.1%) it was best on 7 of the 14. S3-FIFO also reached roughly six times the throughput of an optimized LRU implementation at 16 threads, because a hit only updates a small per-object counter, while LRU must move the object to the head of its list (with the associated locking) on every access.
 
@@ -190,6 +190,8 @@ Across the paper's 6,594 traces from 14 datasets, at the larger of the two repor
 SIEVE ("SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction Algorithm for Web Caches," Zhang et al., NSDI 2024) goes further: one FIFO queue, one bit per entry, and a single moving pointer called the hand.
 
 Every entry keeps a visited bit, set on a cache hit. New entries enter at the head, and the hand starts at the tail. To evict, SIEVE inspects the entry under the hand: if its visited bit is set, SIEVE clears the bit, leaves the entry in place, and advances the hand toward the head. It repeats this until it finds an entry with an unset visited bit, and evicts that entry wherever it happens to sit in the queue. CLOCK (in its queue form, FIFO-Reinsertion) moves each surviving entry back to the head and always evicts at the tail; SIEVE leaves survivors in place and lets the hand drift toward the head, which is how SIEVE beats CLOCK on miss ratio without LRU's per-access list surgery.
+
+SIEVE is not scan-resistant. Its authors designed it for web caches, and they report that on some block cache workloads, where scans are frequent, its miss ratio is sometimes higher than LRU's. Popular entries mixed in with scanned ones are evicted soon after insertion, and because SIEVE has no ghost queue, it cannot recognize them when they are requested again. The problem is worse at small cache sizes. For scan-heavy workloads, use one of the scan-resistant policies listed under Choosing the Right Policy below.
 
 ## Example
 
@@ -307,13 +309,13 @@ flowchart TD
 | Stable popular content (video, news) | LFU | Consistently popular items should stay |
 | Database query results (varied queries) | LRU | Query recency correlates with reuse |
 | Scan-heavy analytics | LRU-K or W-TinyLFU | Prevents scan pollution |
-| Mixed / adaptive | W-TinyLFU (Caffeine) | Adaptive; best average-case hit rate |
+| Mixed / adaptive | W-TinyLFU (Caffeine) | Adaptive; near-optimal hit rate in Caffeine's benchmarks |
 | Redis with TTL-only keys | volatile-lru | Evict only TTL keys, preserve non-expiring data |
 | Redis as primary store (no cache) | noeviction | Do not silently lose data |
 
 ## Best Practices
 
-- **MUST** set `maxmemory` and `maxmemory-policy` explicitly when using Redis as a cache. Redis defaults to `noeviction`, which returns write errors once memory fills up; relying on the default in production is a silent failure waiting to happen.
+- **MUST** set `maxmemory` and `maxmemory-policy` explicitly when using Redis as a cache. Redis defaults to `noeviction`, which evicts nothing and returns write errors once `maxmemory` is reached, so a cache left on the default stops accepting new entries at that point.
 - **MUST** set a maximum size on every in-process cache, not only external ones. A cache with no size limit and no eviction grows unbounded; JVM heap exhaustion, Node.js heap overflow, and Linux OOM kills are the common symptoms. Use an explicit bound such as Caffeine's `maximumSize` or Guava Cache's `maximumWeight`.
 - **SHOULD** profile the working set size before sizing the cache. If the cache holds 10,000 entries but the active working set is 500,000, the eviction rate will be high enough that the cache adds little value. Evictions in small numbers are not a problem; they are how caches work. To tell a sizing problem from a policy problem, compare the measured hit rate against the expected share of accesses your hot set should account for, and check `evicted_keys` (Redis `INFO stats`) or the equivalent metric in your cache library: a high eviction rate relative to hit rate points at sizing, not policy.
 - **SHOULD** use LRU-K, W-TinyLFU, or a separate cache pool for scan-heavy workloads. A full table scan, a batch ETL job, or a nightly report that reads millions of unique rows in sequence pollutes an LRU cache: each scanned key replaces a hot entry, and the hit rate crashes until the cache re-warms.
