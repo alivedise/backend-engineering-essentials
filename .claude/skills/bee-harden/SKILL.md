@@ -32,19 +32,18 @@ Argument: optional batch size (default 5). `/bee-harden 2`.
 
 ```bash
 node -e "
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const N = Number(process.argv[1] || 5);
 const ledger = JSON.parse(fs.readFileSync('docs/superpowers/harness/audit-ledger.json', 'utf8'));
 const files = [];
 // bee-overall holds meta articles (overview, how-to-read, glossary) that do
 // not follow the article template; excluded from harden v1.
-(function walk(d) {
-  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-    const p = path.join(d, e.name);
-    if (e.isDirectory()) { if (e.name !== 'bee-overall') walk(p); }
-    else if (e.name.endsWith('.md') && !['list.md', 'faq.md', 'index.md'].includes(e.name)) files.push(p);
-  }
-})('docs/en');
+// Paths come from git so their case matches the ledger keys on
+// case-insensitive filesystems too.
+for (const p of execFileSync('git', ['ls-files', 'docs/en'], { encoding: 'utf8' }).split('\n')) {
+  if (!p.endsWith('.md') || p.startsWith('docs/en/bee-overall/')) continue;
+  if (!['list.md', 'faq.md', 'index.md'].includes(path.basename(p))) files.push(p);
+}
 const never = files.filter(f => !ledger[f]).sort();
 const stale = files.filter(f => ledger[f]).sort((a, b) => ledger[a].lastAudited.localeCompare(ledger[b].lastAudited));
 const batch = never.concat(stale).map(enPath => {
