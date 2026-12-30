@@ -99,6 +99,7 @@ title: BEE list
 - [9007.Write-Through, Write-Behind, and Write-Around Caching](/caching/write-through-write-behind-write-around)
 - [9008.Cache-Aside and Read-Through Patterns](/caching/cache-aside-and-read-through-patterns)
 - [9009.Negative Caching](/caching/negative-caching)
+- [9010.TTL Selection, Jitter, and Probabilistic Early Expiration](/caching/ttl-selection-and-jitter)
 - [10001.Message Queues vs Event Streams](/Messaging/message-queues-vs-event-streams)
 - [10002.Publish-Subscribe Pattern](/Messaging/publish-subscribe-pattern)
 - [10003.Delivery Guarantees](/Messaging/delivery-guarantees)
